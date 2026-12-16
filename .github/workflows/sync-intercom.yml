@@ -1,0 +1,29 @@
+# .github/workflows/sync-intercom.yml
+name: Sync Intercom -> Bug Hunter
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'    # mínimo do GitHub; pode atrasar alguns minutos
+  workflow_dispatch:          # botão "Run workflow" para rodar na hora
+
+concurrency:
+  group: sync-intercom
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/sync-intercom.mjs
+        env:
+          INTERCOM_TOKEN: ${{ secrets.INTERCOM_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          TEAM_ID: ${{ vars.TEAM_ID }}
+          TICKET_TYPE_ID: ${{ vars.TICKET_TYPE_ID }}
+          STATE_LABEL: ${{ vars.STATE_LABEL }}   # "Backlog"
